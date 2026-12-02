@@ -1,25 +1,18 @@
 /* ==========================================================================
-   0. MODO DEMOSTRACIÓN
-   true  -> tienda de demo: muestra el cartel de demostración, el enlace al panel
-            Admin y las ofertas de ejemplo.
-   false -> versión para un cliente: sin cartel, sin enlace público al Admin y con
-            todas las ofertas apagadas hasta que el vendedor las configure.
+   0. CONFIGURACIÓN Y SESIÓN DEL ADMINISTRADOR
+   DEMO_MODE y API_CREDENTIALS están en config.js (se carga antes que este archivo).
    ========================================================================== */
-const DEMO_MODE = true;
+// Token de la sesión del administrador (login con Google). Sin sesión se usa la clave pública.
+let adminAccessToken = null;
 
-/* ==========================================================================
-   1. CREDENCIALES DE APIS (SUPABASE + CLOUDINARY)
-   Mantené USE_CLOUD_APIS en false para probar todo en modo local sin cuentas.
-   ========================================================================== */
-const API_CREDENTIALS = {
-  USE_CLOUD_APIS: true,
+function setAdminAccessToken(token) {
+  adminAccessToken = token || null;
+}
 
-  SUPABASE_URL: "https://dgpgqytsyvfrajzmpntd.supabase.co",
-  SUPABASE_ANON_KEY: "sb_publishable_uIpTOA7xdVreo6aEBZ_B9g_sMiMNePe",
-
-  CLOUDINARY_CLOUD_NAME: "wwlzs2nu",
-  CLOUDINARY_UPLOAD_PRESET: "hannova_fotos"
-};
+// Token que se envía a Supabase: el del administrador logueado o, si no hay, la clave pública
+function getRequestToken() {
+  return adminAccessToken || API_CREDENTIALS.SUPABASE_ANON_KEY;
+}
 
 /* ==========================================================================
    2. DICCIONARIO MAESTRO DE 14 MACRO-RUBROS Y SUB-ESPECIALIDADES
@@ -289,6 +282,9 @@ const DEFAULT_SETTINGS = {
   // Estilo visual
   fontStyle: "moderno",
   cartIcon: "",
+  categoryImages: {},
+  offersCarouselEnabled: false,
+  offerSlides: [],
 
   // Datos del vendedor y textos legales
   sellerLegalName: "",
@@ -563,7 +559,7 @@ async function writeRowWithFallback(method, url, payload) {
   const skipped = [];
   const headers = {
     "apikey": API_CREDENTIALS.SUPABASE_ANON_KEY,
-    "Authorization": `Bearer ${API_CREDENTIALS.SUPABASE_ANON_KEY}`,
+    "Authorization": `Bearer ${getRequestToken()}`,
     "Content-Type": "application/json",
     "Prefer": "return=minimal"
   };
@@ -597,7 +593,7 @@ const DataService = {
         const res = await fetch(`${API_CREDENTIALS.SUPABASE_URL}/rest/v1/settings?id=eq.1`, {
           headers: {
             "apikey": API_CREDENTIALS.SUPABASE_ANON_KEY,
-            "Authorization": `Bearer ${API_CREDENTIALS.SUPABASE_ANON_KEY}`
+            "Authorization": `Bearer ${getRequestToken()}`
           }
         });
         const data = await res.json();
@@ -619,7 +615,7 @@ const DataService = {
       const payload = { ...newSettings, id: 1 };
       const headers = {
         "apikey": API_CREDENTIALS.SUPABASE_ANON_KEY,
-        "Authorization": `Bearer ${API_CREDENTIALS.SUPABASE_ANON_KEY}`,
+        "Authorization": `Bearer ${getRequestToken()}`,
         "Content-Type": "application/json",
         "Prefer": "return=minimal"
       };
@@ -678,7 +674,7 @@ const DataService = {
         const res = await fetch(`${API_CREDENTIALS.SUPABASE_URL}/rest/v1/products?select=*&order=id.desc`, {
           headers: {
             "apikey": API_CREDENTIALS.SUPABASE_ANON_KEY,
-            "Authorization": `Bearer ${API_CREDENTIALS.SUPABASE_ANON_KEY}`
+            "Authorization": `Bearer ${getRequestToken()}`
           }
         });
         const data = await res.json();
@@ -721,7 +717,7 @@ const DataService = {
       const checkRes = await fetch(`${API_CREDENTIALS.SUPABASE_URL}/rest/v1/products?id=eq.${productPayload.id}`, {
         headers: {
           "apikey": API_CREDENTIALS.SUPABASE_ANON_KEY,
-          "Authorization": `Bearer ${API_CREDENTIALS.SUPABASE_ANON_KEY}`
+          "Authorization": `Bearer ${getRequestToken()}`
         }
       });
       const existing = await checkRes.json();
@@ -759,7 +755,7 @@ const DataService = {
         method: "DELETE",
         headers: {
           "apikey": API_CREDENTIALS.SUPABASE_ANON_KEY,
-          "Authorization": `Bearer ${API_CREDENTIALS.SUPABASE_ANON_KEY}`
+          "Authorization": `Bearer ${getRequestToken()}`
         }
       });
     } else {
@@ -776,7 +772,7 @@ const DataService = {
         const res = await fetch(`${API_CREDENTIALS.SUPABASE_URL}/rest/v1/orders?select=*&order=id.desc`, {
           headers: {
             "apikey": API_CREDENTIALS.SUPABASE_ANON_KEY,
-            "Authorization": `Bearer ${API_CREDENTIALS.SUPABASE_ANON_KEY}`
+            "Authorization": `Bearer ${getRequestToken()}`
           }
         });
         const data = await res.json();
@@ -891,7 +887,7 @@ const DataService = {
         method: "DELETE",
         headers: {
           "apikey": API_CREDENTIALS.SUPABASE_ANON_KEY,
-          "Authorization": `Bearer ${API_CREDENTIALS.SUPABASE_ANON_KEY}`
+          "Authorization": `Bearer ${getRequestToken()}`
         }
       });
     } else {

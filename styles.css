@@ -88,8 +88,9 @@ body {
 }
 
 .brand-logo-img {
-  height: 38px;
-  width: 38px;
+  height: 44px;
+  width: auto;
+  max-width: 180px;
   object-fit: contain;
   border-radius: 8px;
 }
@@ -420,6 +421,7 @@ body {
 }
 
 .site-brand {
+  flex: 1 1 auto;
   min-width: 0;
 }
 
@@ -581,4 +583,212 @@ h1, h2, h3, h4, h5, h6,
   opacity: 0.45;
   text-decoration: line-through;
   cursor: not-allowed;
+}
+
+/* ==========================================================================
+   10. HEADER CON LOGO, CARRUSEL DE CATEGORÍAS Y FOTOS DE CATEGORÍA EN EL ADMIN
+   ========================================================================== */
+.site-header .container {
+  min-height: 64px;
+}
+
+.cat-carousel {
+  position: relative;
+}
+
+.cat-track {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px;
+}
+
+.cat-track::-webkit-scrollbar {
+  display: none;
+}
+
+.cat-card {
+  position: relative;
+  flex: 0 0 42%;
+  max-width: 210px;
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: #e2e8f0;
+  scroll-snap-align: start;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+
+.cat-card:hover {
+  transform: translateY(-2px);
+}
+
+.cat-card.active {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 2px var(--primary-color);
+}
+
+.cat-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cat-card-all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--primary-color), #0f172a);
+  color: #ffffff;
+  font-size: 2rem;
+}
+
+.cat-card-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 30px 10px 10px;
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.85), transparent);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-align: left;
+}
+
+.cat-arrow {
+  display: none;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--text-main);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+}
+
+.cat-arrow-prev {
+  left: -8px;
+}
+
+.cat-arrow-next {
+  right: -8px;
+}
+
+@media (min-width: 768px) {
+  .cat-card {
+    flex-basis: 200px;
+  }
+
+  .cat-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.category-thumb {
+  width: 48px;
+  height: 60px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.category-thumb-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #e2e8f0;
+  color: #94a3b8;
+}
+
+/* ==========================================================================
+   11. CARRUSEL DE OFERTAS (con puntitos abajo)
+   ========================================================================== */
+.offer-slide {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  padding: 0;
+  border: none;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: #e2e8f0;
+  text-decoration: none;
+  text-align: left;
+}
+
+button.offer-slide,
+a.offer-slide {
+  cursor: pointer;
+}
+
+.offer-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.offer-slide-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 36px 16px 14px;
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.85), transparent);
+  color: #ffffff;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.offers-carousel .carousel-indicators {
+  position: static;
+  margin: 6px 0 0;
+  justify-content: center;
+}
+
+.offers-carousel .carousel-indicators [data-bs-target] {
+  box-sizing: content-box;
+  width: 9px;
+  height: 9px;
+  margin: 0 3px;
+  border: 6px solid transparent;
+  border-radius: 50%;
+  background-color: #cbd5e1;
+  background-clip: padding-box;
+  opacity: 1;
+}
+
+.offers-carousel .carousel-indicators .active {
+  background-color: var(--primary-color);
+}
+
+.offer-thumb {
+  width: 96px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.offer-thumb-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #e2e8f0;
+  color: #94a3b8;
 }

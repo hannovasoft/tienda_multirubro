@@ -25,6 +25,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   applyVisualIdentity();
   applyStoreExtras();
+  renderOffersCarousel();
   renderCategoryPills();
   renderCatalog();
   renderCheckoutOptions();
@@ -58,6 +59,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   document.getElementById("buyerPayment").addEventListener("change", updateCartUI);
   document.getElementById("buyerZone").addEventListener("change", updateCartUI);
+
+  document.getElementById("catPrev").addEventListener("click", () => scrollCategoryCarousel(-1));
+  document.getElementById("catNext").addEventListener("click", () => scrollCategoryCarousel(1));
   document.getElementById("btnApplyCoupon").addEventListener("click", validateCoupon);
   document.getElementById("btnPayMercadoPago").addEventListener("click", handleMercadoPagoCheckout);
   document.getElementById("btnCheckoutWhatsapp").addEventListener("click", () => sendOrderViaWhatsApp(false));
@@ -82,13 +86,19 @@ function applyVisualIdentity() {
 
   document.getElementById("announcementText").innerText = storeSettings.announcement || "";
 
+  // Con logo, el encabezado muestra solo el logo (el nombre queda oculto, solo para lectores de pantalla).
+  // Sin logo, se muestra el nombre de la tienda.
   const navLogo = document.getElementById("navLogo");
-  if (storeSettings.logoUrl && storeSettings.logoUrl.trim() !== "") {
-    navLogo.src = optimizeImageUrl(storeSettings.logoUrl, 120);
-    navLogo.classList.remove("d-none");
+  const hasLogo = String(storeSettings.logoUrl || "").trim() !== "";
+  if (hasLogo) {
+    navLogo.src = optimizeImageUrl(storeSettings.logoUrl, 480);
+    navLogo.alt = storeSettings.storeName;
   }
+  navLogo.classList.toggle("d-none", !hasLogo);
 
-  document.getElementById("navBrandName").innerText = storeSettings.storeName;
+  const navBrandName = document.getElementById("navBrandName");
+  navBrandName.innerText = storeSettings.storeName;
+  navBrandName.classList.toggle("visually-hidden", hasLogo);
   document.getElementById("headerTitle").innerText = storeSettings.storeName;
   document.getElementById("headerSlogan").innerText = storeSettings.slogan;
   document.getElementById("footerStoreName").innerText = storeSettings.storeName;
@@ -140,6 +150,8 @@ function renderCategoryPills() {
     };
     container.appendChild(btn);
   });
+
+  renderCategoryCarousel();
 }
 
 // Cierra el menú lateral y, cuando termina de cerrarse, baja suavemente a la sección indicada
@@ -639,6 +651,192 @@ function normalizeArPhone(rawPhone) {
   }
 
   return digits.length === 10 ? `549${digits}` : "";
+}
+
+/* ==========================================================================
+   3.3 CARRUSEL DE CATEGORÍAS
+   Si el vendedor cargó fotos de categorías, reemplaza al banner. Cada foto filtra el catálogo.
+   ========================================================================== */
+// Categorías que tienen foto (en el orden en que el vendedor las cargó)
+function getCarouselCategories() {
+  const images = storeSettings.categoryImages || {};
+  return (storeSettings.categories || []).filter(category =>
+    category !== "Todos" && typeof images[category] === "string" && images[category].trim() !== ""
+  );
+}
+
+function selectCategoryFromCarousel(category) {
+  activeCategory = category;
+  renderCategoryPills();
+  renderCatalog();
+  document.getElementById("catalogoSection").scrollIntoView({ behavior: "smooth" });
+}
+
+function scrollCategoryCarousel(direction) {
+  const track = document.getElementById("categoryCarousel");
+  track.scrollBy({ left: direction * track.clientWidth * 0.8, behavior: "smooth" });
+}
+
+function buildCategoryCard(category, title, imageUrl) {
+  const card = document.createElement("button");
+  card.type = "button";
+  card.className = "cat-card";
+  card.dataset.category = category;
+  card.onclick = () => selectCategoryFromCarousel(category);
+
+  if (imageUrl) {
+    const img = document.createElement("img");
+    img.src = optimizeImageUrl(imageUrl, 500);
+    img.alt = "";
+    img.loading = "lazy";
+    card.appendChild(img);
+  } else {
+    card.classList.add("cat-card-all");
+    const icon = document.createElement("i");
+    icon.className = "bi bi-grid-fill";
+    card.appendChild(icon);
+  }
+
+  const label = document.createElement("span");
+  label.className = "cat-card-title";
+  label.textContent = title;
+  card.appendChild(label);
+  return card;
+}
+
+function renderCategoryCarousel() {
+  const categories = getCarouselCategories();
+  const hasCarousel = categories.length > 0;
+
+  document.getElementById("categoryCarouselSection").classList.toggle("d-none", !hasCarousel);
+  syncHeroVisibility();
+  if (!hasCarousel) return;
+
+  const track = document.getElementById("categoryCarousel");
+  const images = storeSettings.categoryImages || {};
+  const signature = JSON.stringify(categories.map(category => [category, images[category]]));
+
+  // Las tarjetas se arman una sola vez; después solo cambia cuál está activa (así no se pierde la posición)
+  if (track.dataset.signature !== signature) {
+    track.dataset.signature = signature;
+    track.innerHTML = "";
+    track.appendChild(buildCategoryCard("Todos", "Ver todo", ""));
+    categories.forEach(category => track.appendChild(buildCategoryCard(category, category, images[category])));
+  }
+
+  Array.from(track.children).forEach(card => {
+    card.classList.toggle("active", card.dataset.category === activeCategory);
+  });
+}
+
+/* ==========================================================================
+   3.4 CARRUSEL DE OFERTAS
+   Solo se muestra si el vendedor lo activa en el admin y carga al menos una imagen.
+   ========================================================================== */
+const MAX_OFFER_SLIDES = 5;
+
+function getOfferSlides() {
+  if (storeSettings.offersCarouselEnabled !== true || !Array.isArray(storeSettings.offerSlides)) return [];
+  return storeSettings.offerSlides
+    .filter(slide => slide && typeof slide.image === "string" && slide.image.trim() !== "")
+    .slice(0, MAX_OFFER_SLIDES);
+}
+
+// Solo se aceptan enlaces web normales (evita "javascript:" y similares)
+function isSafeLink(url) {
+  return /^https?:\/\//i.test(String(url || "").trim());
+}
+
+// El banner de portada y la frase de la tienda dependen de si hay algún carrusel activo
+function syncHeroVisibility() {
+  const hasCarousels = getCarouselCategories().length > 0 || getOfferSlides().length > 0;
+  const intro = String(storeSettings.slogan || "").trim();
+
+  document.getElementById("heroSection").classList.toggle("d-none", hasCarousels);
+  document.getElementById("storeIntro").innerText = intro;
+  document.getElementById("storeIntroSection").classList.toggle("d-none", !(hasCarousels && intro !== ""));
+}
+
+// Cada imagen puede no llevar a ningún lado, filtrar una categoría o abrir un enlace
+function buildOfferSlide(slide, index) {
+  const item = document.createElement("div");
+  item.className = `carousel-item ${index === 0 ? "active" : ""}`.trim();
+
+  let wrapper;
+  if (slide.targetType === "url" && isSafeLink(slide.targetValue)) {
+    wrapper = document.createElement("a");
+    wrapper.href = String(slide.targetValue).trim();
+    wrapper.target = "_blank";
+    wrapper.rel = "noopener noreferrer";
+  } else if (slide.targetType === "category" && (storeSettings.categories || []).includes(slide.targetValue)) {
+    wrapper = document.createElement("button");
+    wrapper.type = "button";
+    wrapper.onclick = () => selectCategoryFromCarousel(slide.targetValue);
+  } else {
+    wrapper = document.createElement("div");
+  }
+  wrapper.className = "offer-slide";
+
+  const img = document.createElement("img");
+  img.src = optimizeImageUrl(slide.image, 1400);
+  img.alt = slide.title || `Oferta ${index + 1}`;
+  if (index > 0) img.loading = "lazy";
+  wrapper.appendChild(img);
+
+  if (slide.title) {
+    const caption = document.createElement("span");
+    caption.className = "offer-slide-title";
+    caption.textContent = slide.title;
+    wrapper.appendChild(caption);
+  }
+
+  item.appendChild(wrapper);
+  return item;
+}
+
+function renderOffersCarousel() {
+  const slides = getOfferSlides();
+  document.getElementById("offersCarouselSection").classList.toggle("d-none", slides.length === 0);
+  syncHeroVisibility();
+  if (slides.length === 0) return;
+
+  const root = document.getElementById("offersCarousel");
+  const signature = JSON.stringify(slides);
+  if (root.dataset.signature === signature) return;
+  root.dataset.signature = signature;
+
+  const previous = bootstrap.Carousel.getInstance(root);
+  if (previous) previous.dispose();
+  root.innerHTML = "";
+
+  const inner = document.createElement("div");
+  inner.className = "carousel-inner";
+  slides.forEach((slide, index) => inner.appendChild(buildOfferSlide(slide, index)));
+  root.appendChild(inner);
+
+  // Con una sola imagen no hacen falta los puntitos ni el cambio automático
+  if (slides.length < 2) return;
+
+  const dots = document.createElement("div");
+  dots.className = "carousel-indicators";
+  slides.forEach((slide, index) => {
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.dataset.bsTarget = "#offersCarousel";
+    dot.dataset.bsSlideTo = String(index);
+    dot.setAttribute("aria-label", `Ir a la imagen ${index + 1}`);
+    if (index === 0) {
+      dot.className = "active";
+      dot.setAttribute("aria-current", "true");
+    }
+    dots.appendChild(dot);
+  });
+  root.appendChild(dots);
+
+  // Cambia sola cada 5 segundos, salvo que la persona tenga activado "reducir movimiento"
+  const reduceMotion = typeof window.matchMedia === "function"
+    && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  bootstrap.Carousel.getOrCreateInstance(root, { interval: reduceMotion ? false : 5000, ride: reduceMotion ? false : "carousel" });
 }
 
 /* ==========================================================================

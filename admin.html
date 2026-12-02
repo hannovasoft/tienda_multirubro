@@ -3,180 +3,260 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Panel de Administración</title>
+  <title>Panel de administración</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+  <meta name="theme-color" content="#4f46e5">
 </head>
-<body>
+<body class="admin-body">
 
-  <!-- 1. PANTALLA DE LOGIN -->
-  <div class="container d-flex justify-content-center align-items-center vh-100" id="loginScreen">
-    <div class="card shadow-sm border p-4 rounded-4" style="max-width: 380px; width: 100%;">
-      <div class="text-center mb-3">
-        <i class="bi bi-sliders2-vertical fs-1 text-primary"></i>
-        <h4 class="fw-bold mt-2">Panel de Control</h4>
-        <p class="text-muted small mb-0" id="loginHint">Clave por defecto: <strong>admin123</strong></p>
+  <!-- ==================================================================
+       INGRESO
+       ================================================================== -->
+  <div id="loginScreen" class="ad-login">
+    <div class="ad-login-card">
+      <div class="ad-login-logo"><i class="bi bi-shop-window"></i></div>
+      <h1 class="h4 fw-bold mb-1">Panel de administración</h1>
+      <p class="ad-muted mb-4" id="loginHint">Clave por defecto: <strong>admin123</strong></p>
+
+      <!-- Demostración: contraseña (solo para mostrar el panel) -->
+      <div id="passwordLoginBlock">
+        <input type="password" id="adminPasswordInput" class="form-control form-control-lg mb-3" placeholder="Contraseña">
+        <button class="ad-btn ad-btn-primary w-100 py-2" id="btnLogin">Ingresar</button>
       </div>
-      <input type="password" id="adminPasswordInput" class="form-control mb-3" placeholder="Contraseña">
-      <button class="btn btn-primary w-100 fw-semibold py-2" id="btnLogin">Ingresar</button>
-      <a href="index.html" class="btn btn-link w-100 mt-2 text-decoration-none small text-muted">← Volver a la tienda</a>
+
+      <!-- Tiendas de clientes: solo con Google y con un email autorizado en la base de datos -->
+      <div id="googleLoginBlock" class="d-none">
+        <button class="ad-btn ad-btn-ghost w-100 py-2" id="btnGoogleLogin" type="button">
+          <i class="bi bi-google"></i> Ingresar con Google
+        </button>
+        <div id="loginMessage" class="alert alert-warning small py-2 mt-3 mb-0 d-none"></div>
+        <button class="btn btn-link btn-sm w-100 text-muted mt-1 d-none" id="btnLoginSignOut" type="button">Usar otra cuenta de Google</button>
+      </div>
+
+      <a href="index.html" class="d-block mt-3 small text-muted text-decoration-none">&larr; Volver a la tienda</a>
     </div>
   </div>
 
-  <!-- 2. DASHBOARD PRINCIPAL -->
-  <div id="adminDashboard" class="d-none">
-    <!-- Barra Superior con Botón para Reabrir el Asistente de Rubros -->
-    <nav class="navbar navbar-dark bg-dark sticky-top py-2 shadow-sm">
-      <div class="container d-flex justify-content-between align-items-center">
-        <span class="navbar-brand fw-bold fs-6 mb-0">
-          <i class="bi bi-grid-fill me-1 text-primary"></i> Mi Tienda
-        </span>
-        <div class="d-flex gap-2">
-          <!-- Botón para volver a abrir el cartel de Rubros en cualquier momento -->
-          <button class="btn btn-sm btn-warning fw-bold rounded-pill px-3" onclick="openIndustryWizard()">
-            <i class="bi bi-magic me-1"></i> Rubros
-          </button>
-          <a href="index.html" class="btn btn-sm btn-outline-light rounded-pill px-3" target="_blank">
-            <i class="bi bi-eye"></i> <span class="d-none d-sm-inline ms-1">Tienda</span>
-          </a>
-          <button class="btn btn-sm btn-danger rounded-pill px-2" id="btnLogout" title="Salir">
-            <i class="bi bi-power"></i>
-          </button>
+  <!-- ==================================================================
+       PANEL
+       ================================================================== -->
+  <div id="adminDashboard" class="ad-shell d-none">
+
+    <!-- Menú lateral (computadora) -->
+    <aside class="ad-sidebar">
+      <div class="ad-brand">
+        <div class="ad-brand-logo" id="adminBrandLogo"><i class="bi bi-shop"></i></div>
+        <div style="min-width:0;">
+          <div class="ad-brand-name" id="adminBrandName">Mi tienda</div>
+          <div class="ad-brand-sub">Panel de administración</div>
         </div>
       </div>
-    </nav>
 
-    <div class="container my-3">
+      <nav class="ad-nav" aria-label="Secciones">
+        <button type="button" class="ad-nav-item active" data-view="tabHome" onclick="showAdminView('tabHome')"><i class="bi bi-grid-1x2"></i> Resumen</button>
+        <button type="button" class="ad-nav-item" data-view="tabProducts" onclick="showAdminView('tabProducts')"><i class="bi bi-box-seam"></i> Productos</button>
+        <button type="button" class="ad-nav-item" data-view="tabOrders" onclick="showAdminView('tabOrders')"><i class="bi bi-bag-check"></i> Pedidos <span class="ad-nav-badge d-none" id="navBadgeOrders">0</span></button>
+        <button type="button" class="ad-nav-item" data-view="tabSettings" onclick="showAdminView('tabSettings')"><i class="bi bi-sliders"></i> Mi tienda</button>
+      </nav>
 
-      <!-- RESUMEN DEL MES (se ve en todas las pestañas) -->
-      <section id="statsPanel" class="mb-3">
-        <div class="row g-2 text-center">
-          <div class="col-12 col-md-4">
-            <div class="bg-white border rounded-4 p-2 shadow-sm h-100">
-              <div class="text-muted" style="font-size:0.7rem;">VENTAS DEL MES</div>
-              <div class="fw-extrabold fs-4 text-success" id="statMonthSales">$0</div>
-              <div class="text-muted" style="font-size:0.66rem;">Pedidos entregados</div>
-            </div>
-          </div>
-          <div class="col-6 col-md-4">
-            <div class="bg-white border rounded-4 p-2 shadow-sm h-100">
-              <div class="text-muted" style="font-size:0.7rem;">PEDIDOS DEL MES</div>
-              <div class="fw-extrabold fs-4 text-primary" id="statMonthOrders">0</div>
-              <div class="text-muted" style="font-size:0.66rem;">Sin contar cancelados</div>
-            </div>
-          </div>
-          <div class="col-6 col-md-4">
-            <div class="bg-white border rounded-4 p-2 shadow-sm h-100">
-              <div class="text-muted" style="font-size:0.7rem;">MÁS VENDIDO</div>
-              <div class="fw-bold text-truncate" id="statTopProduct" style="font-size:0.95rem;">Sin ventas</div>
-              <div class="text-muted" style="font-size:0.66rem;" id="statTopProductUnits">Todavía no hay pedidos este mes</div>
-            </div>
-          </div>
+      <div class="ad-sidebar-footer">
+        <button type="button" class="ad-nav-item" onclick="openIndustryWizard()"><i class="bi bi-magic"></i> Asistente de rubros</button>
+        <a class="ad-nav-item" href="index.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Ver mi tienda</a>
+        <button type="button" class="ad-nav-item" id="btnLogout"><i class="bi bi-box-arrow-left"></i> Salir</button>
+      </div>
+    </aside>
+
+    <div class="ad-main">
+
+      <!-- Barra superior -->
+      <header class="ad-topbar">
+        <div>
+          <h1 class="ad-topbar-title" id="adminPageTitle">Resumen</h1>
+          <div class="ad-topbar-store" id="adminTopStore">Mi tienda</div>
         </div>
-      </section>
-
-      <!-- ====================================================================
-           PESTAÑA 1: INVENTARIO, BUSCADOR Y AUMENTO MASIVO
-           ==================================================================== -->
-      <section id="tabProducts">
-        <div class="row g-2 mb-3 text-center">
-          <div class="col-4">
-            <div class="bg-white border rounded-4 p-2 shadow-sm">
-              <div class="text-muted" style="font-size:0.7rem;">PRODUCTOS</div>
-              <div class="fw-extrabold fs-5" id="statTotalProducts">0</div>
-            </div>
-          </div>
-          <div class="col-4">
-            <div class="bg-white border rounded-4 p-2 shadow-sm">
-              <div class="text-muted" style="font-size:0.7rem;">SIN STOCK</div>
-              <div class="fw-extrabold fs-5 text-danger" id="statOutStock">0</div>
-            </div>
-          </div>
-          <div class="col-4">
-            <div class="bg-white border rounded-4 p-2 shadow-sm">
-              <div class="text-muted" style="font-size:0.7rem;">PEDIDOS</div>
-              <div class="fw-extrabold fs-5 text-primary" id="statPendingOrders">0</div>
-            </div>
-          </div>
+        <div class="ad-topbar-actions">
+          <a class="ad-btn ad-btn-ghost ad-btn-sm ad-desktop-only" href="index.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Ver mi tienda</a>
+          <button type="button" class="ad-icon-btn ad-mobile-only" onclick="openIndustryWizard()" title="Asistente de rubros" aria-label="Asistente de rubros"><i class="bi bi-magic"></i></button>
+          <a class="ad-icon-btn ad-mobile-only" href="index.html" target="_blank" rel="noopener" title="Ver mi tienda" aria-label="Ver mi tienda"><i class="bi bi-box-arrow-up-right"></i></a>
+          <button type="button" class="ad-icon-btn ad-mobile-only" onclick="signOutAdmin()" title="Salir" aria-label="Salir"><i class="bi bi-box-arrow-left"></i></button>
         </div>
+      </header>
 
-        <div class="d-flex gap-2 mb-3">
-          <button class="btn btn-primary flex-grow-1 fw-bold rounded-3 py-2 shadow-sm" onclick="openProductModal()">
-            <i class="bi bi-plus-circle me-1"></i> Cargar Producto
-          </button>
-          <button class="btn btn-outline-dark fw-semibold rounded-3 px-3" data-bs-toggle="collapse" data-bs-target="#bulkPriceCollapse">
-            <i class="bi bi-percent"></i> Aumento %
-          </button>
-          <button type="button" class="help-icon-btn align-self-center" onclick="showHelp('Aumento Masivo por %', 'Te permite subir o bajar todos los precios de tu tienda o de una categoría entera al mismo tiempo sin editar producto por producto.')">?</button>
-        </div>
+      <main class="ad-content">
 
-        <!-- Caja Desplegable: Aumento Masivo -->
-        <div class="collapse mb-3" id="bulkPriceCollapse">
-          <div class="card border-primary bg-primary bg-opacity-10 rounded-4 p-3">
-            <h6 class="fw-bold small mb-2">Actualizar precios por porcentaje</h6>
-            <div class="row g-2 align-items-center">
-              <div class="col-5">
-                <select id="bulkCategorySelect" class="form-select form-select-sm"></select>
+        <!-- ============ RESUMEN ============ -->
+        <section id="tabHome" class="ad-view">
+          <div class="ad-page-head">
+            <div>
+              <h2 class="ad-h2">Resumen</h2>
+              <p class="ad-muted" id="homeSubtitle">Así va tu tienda este mes.</p>
+            </div>
+            <button type="button" class="ad-btn ad-btn-primary" onclick="openProductModal()"><i class="bi bi-plus-lg"></i> Nuevo producto</button>
+          </div>
+
+          <div class="ad-stats">
+            <div class="ad-stat">
+              <div class="ad-stat-icon tone-success"><i class="bi bi-cash-coin"></i></div>
+              <div>
+                <div class="ad-stat-label">Ventas del mes</div>
+                <div class="ad-stat-value" id="statMonthSales">$0</div>
+                <div class="ad-stat-hint">Pedidos entregados</div>
               </div>
-              <div class="col-4">
-                <div class="input-group input-group-sm">
-                  <input type="number" id="bulkPercentInput" class="form-control" placeholder="Ej: 15">
-                  <span class="input-group-text">%</span>
+            </div>
+            <div class="ad-stat">
+              <div class="ad-stat-icon tone-primary"><i class="bi bi-receipt"></i></div>
+              <div>
+                <div class="ad-stat-label">Pedidos del mes</div>
+                <div class="ad-stat-value" id="statMonthOrders">0</div>
+                <div class="ad-stat-hint">Sin contar cancelados</div>
+              </div>
+            </div>
+            <div class="ad-stat">
+              <div class="ad-stat-icon tone-warning"><i class="bi bi-trophy"></i></div>
+              <div>
+                <div class="ad-stat-label">Más vendido</div>
+                <div class="ad-stat-value is-text" id="statTopProduct">Sin ventas</div>
+                <div class="ad-stat-hint" id="statTopProductUnits">Todavía no hay pedidos este mes</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ad-mini-stats">
+            <div class="ad-mini"><div class="ad-mini-value" id="statTotalProducts">0</div><div class="ad-mini-label">Productos</div></div>
+            <div class="ad-mini"><div class="ad-mini-value" id="statOutStock">0</div><div class="ad-mini-label">Sin stock</div></div>
+            <div class="ad-mini"><div class="ad-mini-value" id="statPendingOrders">0</div><div class="ad-mini-label">Pendientes</div></div>
+          </div>
+
+          <div class="ad-grid-2">
+            <div class="ad-card">
+              <div class="ad-card-head">
+                <div class="ad-card-icon tone-warning"><i class="bi bi-bell"></i></div>
+                <div><h3 class="ad-card-title">Necesita tu atención</h3><p class="ad-card-desc">Lo que conviene revisar hoy.</p></div>
+              </div>
+              <div class="ad-card-body" id="homeAttention"></div>
+            </div>
+
+            <div class="ad-card">
+              <div class="ad-card-head">
+                <div class="ad-card-icon tone-success"><i class="bi bi-rocket-takeoff"></i></div>
+                <div><h3 class="ad-card-title">Puesta en marcha</h3><p class="ad-card-desc">Los pasos para dejar tu tienda lista.</p></div>
+                <span class="ad-badge tone-primary ms-auto" id="homeSetupPercent">0%</span>
+              </div>
+              <div class="ad-card-body">
+                <div class="ad-progress"><span id="homeSetupBar" style="width:0%"></span></div>
+                <div id="homeSetup"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ad-card">
+            <div class="ad-card-head">
+              <div class="ad-card-icon tone-info"><i class="bi bi-clock-history"></i></div>
+              <div><h3 class="ad-card-title">Últimos pedidos</h3><p class="ad-card-desc">Los 5 más recientes.</p></div>
+              <button type="button" class="ad-card-link" onclick="goToOrders('all')">Ver todos</button>
+            </div>
+            <div class="ad-card-body" id="homeRecentOrders"></div>
+          </div>
+        </section>
+
+        <!-- ============ PRODUCTOS ============ -->
+        <section id="tabProducts" class="ad-view d-none">
+          <div class="ad-page-head">
+            <div>
+              <h2 class="ad-h2">Productos</h2>
+              <p class="ad-muted">Cargá, editá y pausá lo que vendés.</p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+              <button type="button" class="ad-btn ad-btn-ghost" data-bs-toggle="collapse" data-bs-target="#bulkPriceCollapse"><i class="bi bi-percent"></i> Cambiar precios</button>
+              <button type="button" class="ad-btn ad-btn-primary" onclick="openProductModal()"><i class="bi bi-plus-lg"></i> Nuevo producto</button>
+            </div>
+          </div>
+
+          <!-- Cambiar precios por porcentaje -->
+          <div class="collapse mb-3" id="bulkPriceCollapse">
+            <div class="ad-card mb-0">
+              <div class="ad-card-head">
+                <div class="ad-card-icon"><i class="bi bi-percent"></i></div>
+                <div><h3 class="ad-card-title">Cambiar precios por porcentaje</h3><p class="ad-card-desc">Subí o bajá todos los precios, o los de una categoría.</p></div>
+                <button type="button" class="help-icon-btn ms-auto" onclick="showHelp('Cambiar precios por %', 'Te permite subir o bajar todos los precios de tu tienda o de una categoría entera al mismo tiempo, sin editar producto por producto. Usá un número negativo para bajar (por ejemplo -10).')">?</button>
+              </div>
+              <div class="ad-card-body">
+                <div class="row g-2 align-items-end">
+                  <div class="col-12 col-md-5">
+                    <label class="form-label" for="bulkCategorySelect">Categoría</label>
+                    <select id="bulkCategorySelect" class="form-select"></select>
+                  </div>
+                  <div class="col-7 col-md-4">
+                    <label class="form-label" for="bulkPercentInput">Porcentaje</label>
+                    <div class="input-group">
+                      <input type="number" id="bulkPercentInput" class="form-control" placeholder="Ej: 15">
+                      <span class="input-group-text">%</span>
+                    </div>
+                  </div>
+                  <div class="col-5 col-md-3">
+                    <button type="button" class="ad-btn ad-btn-primary w-100" id="btnApplyBulkPrice">Aplicar</button>
+                  </div>
                 </div>
               </div>
-              <div class="col-3">
-                <button class="btn btn-sm btn-primary w-100 fw-bold" id="btnApplyBulkPrice">Aplicar</button>
-              </div>
             </div>
           </div>
-        </div>
 
-        <!-- Buscador Interno del Dueño -->
-        <div class="input-group mb-3 shadow-sm">
-          <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
-          <input type="text" id="adminSearchInput" class="form-control border-start-0" placeholder="Buscar producto por nombre o categoría...">
-        </div>
+          <div class="ad-toolbar">
+            <div class="ad-search">
+              <i class="bi bi-search"></i>
+              <input type="text" id="adminSearchInput" placeholder="Buscar por nombre o categoría..." autocomplete="off">
+            </div>
+          </div>
+          <div class="ad-chips" id="productFilters"></div>
+          <div class="ad-products" id="adminProductsList"></div>
+        </section>
 
-        <div class="d-flex flex-column gap-2" id="adminProductsList"></div>
-      </section>
+        <!-- ============ PEDIDOS ============ -->
+        <section id="tabOrders" class="ad-view d-none">
+          <div class="ad-page-head">
+            <div>
+              <h2 class="ad-h2">Pedidos</h2>
+              <p class="ad-muted">Seguí cada pedido, desde el primer mensaje hasta la entrega.</p>
+            </div>
+            <button type="button" class="help-icon-btn" onclick="showHelp('Cómo funcionan los pedidos', 'Cada pedido pasa por: Pendiente, En preparación, Despachado (o Listo para retirar) y Entregado. Al pasar a En preparación se descuenta el stock, y si cancelás el pedido se devuelve. Con el botón de WhatsApp le escribís al cliente con un mensaje ya armado según el estado.')">?</button>
+          </div>
+          <div class="ad-chips" id="orderFilters"></div>
+          <div class="ad-orders" id="adminOrdersList"></div>
+        </section>
 
-      <!-- ====================================================================
-           PESTAÑA 2: PEDIDOS RECIBIDOS
-           ==================================================================== -->
-      <section id="tabOrders" class="d-none">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h5 class="fw-bold mb-0">
-            Pedidos Recibidos
-            <button type="button" class="help-icon-btn" onclick="showHelp('Control de Pedidos y Stock', 'Cada vez que un cliente envía un pedido desde la web, queda anotado acá. Cuando toques el botón verde Marcar Entregado, el sistema descontará automáticamente las unidades del stock.')">?</button>
-          </h5>
-        </div>
-        <div class="d-flex flex-column gap-3" id="adminOrdersList"></div>
-      </section>
+        <!-- ============ MI TIENDA ============ -->
+        <section id="tabSettings" class="ad-view d-none">
+          <div class="ad-page-head">
+            <div>
+              <h2 class="ad-h2">Mi tienda</h2>
+              <p class="ad-muted">Todo lo que ven tus clientes, ordenado por temas. Elegí una sección y guardá al terminar.</p>
+            </div>
+          </div>
 
-      <!-- ====================================================================
-           PESTAÑA 3: CONFIGURACIÓN TOTAL DE LA TIENDA
-           ==================================================================== -->
-      <section id="tabSettings" class="d-none">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h5 class="fw-bold mb-0">Personalizar Tienda</h5>
-          <button type="button" class="btn btn-sm btn-warning fw-bold rounded-pill" onclick="openIndustryWizard()">
-            <i class="bi bi-magic me-1"></i> Abrir Asistente de Rubro
-          </button>
-        </div>
+          <form id="settingsForm" class="ad-settings">
+            <nav class="ad-subnav" id="settingsNav" aria-label="Secciones de Mi tienda">
+          <button type="button" class="ad-subnav-item active" data-pane="marca"><i class="bi bi-palette2"></i> Marca y portada</button>
+          <button type="button" class="ad-subnav-item" data-pane="categorias"><i class="bi bi-tags"></i> Categorías</button>
+          <button type="button" class="ad-subnav-item" data-pane="ofertas"><i class="bi bi-megaphone"></i> Ofertas y carrusel</button>
+          <button type="button" class="ad-subnav-item" data-pane="ventas"><i class="bi bi-truck"></i> Cobros y envíos</button>
+          <button type="button" class="ad-subnav-item" data-pane="contacto"><i class="bi bi-chat-dots"></i> Contacto y beneficios</button>
+          <button type="button" class="ad-subnav-item" data-pane="legales"><i class="bi bi-shield-check"></i> Datos legales</button>
+            </nav>
 
-        <form id="settingsForm">
-          <div class="accordion shadow-sm rounded-4 overflow-hidden mb-3" id="settingsAccordion">
-            
-            <!-- 1. Identidad, Color y Portada -->
-            <div class="accordion-item border-0 border-bottom">
-              <h2 class="accordion-header">
-                <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#accBrand">
-                  <i class="bi bi-palette me-2 text-primary"></i> 1. Marca, Color y Portada
-                </button>
-              </h2>
-              <div id="accBrand" class="accordion-collapse collapse show" data-bs-parent="#settingsAccordion">
-                <div class="accordion-body">
+            <div class="ad-panes">
+      <div class="ad-pane active" data-pane="marca" id="pane-marca">
+        <div class="ad-card">
+          <div class="ad-card-head">
+            <div class="ad-card-icon"><i class="bi bi-shop"></i></div>
+            <div>
+              <h3 class="ad-card-title">Datos del negocio</h3>
+              <p class="ad-card-desc">Nombre, eslogan, WhatsApp, color, logo y foto de portada.</p>
+            </div>
+          </div>
+          <div class="ad-card-body" id="accBrand">
                   <div class="mb-2">
                     <label class="form-label small fw-semibold">Nombre del Comercio</label>
                     <input type="text" id="confName" class="form-control form-control-sm" required>
@@ -219,39 +299,168 @@
                       <label class="form-label small fw-semibold">Logo (opcional)</label>
                       <input type="file" id="confLogoFile" class="form-control form-control-sm" accept="image/*">
                       <input type="hidden" id="confLogoUrl">
+                      <div class="form-text">Ideal: horizontal y con fondo transparente (ej. 480×120 px). Si hay logo, el encabezado muestra solo el logo.</div>
                     </div>
                   </div>
-                </div>
-              </div>
+                
+          </div>
+        </div>
+        <div class="ad-card">
+          <div class="ad-card-head">
+            <div class="ad-card-icon"><i class="bi bi-fonts"></i></div>
+            <div>
+              <h3 class="ad-card-title">Letra, íconos y talles</h3>
+              <p class="ad-card-desc">Estilo de la tienda y manejo de talles y colores.</p>
             </div>
+          </div>
+          <div class="ad-card-body" id="accStyle">
+                  <label class="form-label small fw-semibold">Tipografía de la tienda</label>
+                  <select id="confFontStyle" class="form-select form-select-sm mb-2">
+                    <option value="moderno">Moderno</option>
+                    <option value="elegante">Elegante</option>
+                    <option value="minimalista">Minimalista</option>
+                  </select>
+                  <div class="border rounded-3 p-2 mb-3 bg-light">
+                    <div id="fontPreviewTitle" class="fs-5 fw-bold">Título de ejemplo</div>
+                    <div id="fontPreviewText" class="small">Así se verá el texto de tu tienda.</div>
+                  </div>
 
-            <!-- 2. Categorías Editables Manualmente -->
-            <div class="accordion-item border-0 border-bottom">
-              <h2 class="accordion-header">
-                <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#accCats">
-                  <i class="bi bi-tags me-2 text-primary"></i> 2. Categorías (Edición Libre)
-                </button>
-              </h2>
-              <div id="accCats" class="accordion-collapse collapse" data-bs-parent="#settingsAccordion">
-                <div class="accordion-body">
+                  <label class="form-label small fw-semibold">Ícono del carrito y de los botones</label>
+                  <div class="d-flex align-items-center gap-2 mb-1">
+                    <select id="confCartIcon" class="form-select form-select-sm"></select>
+                    <span id="cartIconPreview" class="fs-4 text-primary"></span>
+                  </div>
+                  <p class="small text-muted mb-3">Las opciones cambian según el rubro de tu tienda.</p>
+
+                  <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="confVariantsEnabled">
+                    <label class="form-check-label small fw-semibold">
+                      Mi tienda maneja talles y colores con stock
+                      <button type="button" class="help-icon-btn" onclick="showHelp('Talles y colores', 'Si lo activás, al cargar un producto vas a poder definir el stock de cada talle y color por separado. Si lo desactivás, cada producto tiene un único stock general.')">?</button>
+                    </label>
+                  </div>
+                
+          </div>
+        </div>
+      </div>
+      <div class="ad-pane" data-pane="categorias" id="pane-categorias">
+        <div class="ad-card">
+          <div class="ad-card-head">
+            <div class="ad-card-icon"><i class="bi bi-tags"></i></div>
+            <div>
+              <h3 class="ad-card-title">Categorías</h3>
+              <p class="ad-card-desc">Los botones con los que tus clientes ordenan los productos.</p>
+            </div>
+          </div>
+          <div class="ad-card-body" id="accCats">
                   <label class="form-label small fw-semibold">
                     Categorías de tu tienda (separadas por coma)
                     <button type="button" class="help-icon-btn" onclick="showHelp('Categorías Personalizadas', 'Podés agregar, borrar o cambiar el orden de tus categorías separándolas con una coma. Se convertirán automáticamente en botones en tu tienda.')">?</button>
                   </label>
                   <textarea id="confCategories" class="form-control form-control-sm" rows="2" required></textarea>
-                </div>
-              </div>
+                
+          </div>
+        </div>
+        <div class="ad-card">
+          <div class="ad-card-head">
+            <div class="ad-card-icon"><i class="bi bi-images"></i></div>
+            <div>
+              <h3 class="ad-card-title">Fotos de las categorías</h3>
+              <p class="ad-card-desc">Se ven como cuadros en el carrusel de la tienda.</p>
             </div>
-
-            <!-- 3. Mercado Pago, Cupones y Envíos -->
-            <div class="accordion-item border-0 border-bottom">
-              <h2 class="accordion-header">
-                <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#accPayments">
-                  <i class="bi bi-credit-card me-2 text-primary"></i> 3. Mercado Pago, Cupones y Envíos
-                </button>
-              </h2>
-              <div id="accPayments" class="accordion-collapse collapse" data-bs-parent="#settingsAccordion">
-                <div class="accordion-body">
+          </div>
+          <div class="ad-card-body" id="accCatImages">
+                  <p class="small text-muted mb-2">
+                    Cada categoría con foto aparece como un cuadro en el carrusel de la tienda, y al tocarlo filtra los productos.
+                    Foto vertical, ej. 600×750 px, con lo importante al centro.
+                    <button type="button" class="help-icon-btn" onclick="showHelp('Carrusel de categorías', 'Las categorías sin foto no aparecen en el carrusel, pero siguen en el menú. Si no cargás ninguna foto, la tienda muestra el banner de portada de siempre. Si cambiás el nombre de una categoría, volvé a cargar su foto.')">?</button>
+                  </p>
+                  <div id="categoryImagesList" class="d-flex flex-column gap-2"></div>
+                
+          </div>
+        </div>
+      </div>
+      <div class="ad-pane" data-pane="ofertas" id="pane-ofertas">
+        <div class="ad-card">
+          <div class="ad-card-head">
+            <div class="ad-card-icon"><i class="bi bi-collection-play"></i></div>
+            <div>
+              <h3 class="ad-card-title">Carrusel de ofertas</h3>
+              <p class="ad-card-desc">Imágenes que cambian solas arriba de la tienda.</p>
+            </div>
+          </div>
+          <div class="ad-card-body" id="accOffersCarousel">
+                  <div class="form-check form-switch mb-2">
+                    <input class="form-check-input" type="checkbox" id="confOffersEnabled">
+                    <label class="form-check-label small fw-bold">
+                      Mostrar el carrusel de ofertas en la tienda
+                      <button type="button" class="help-icon-btn" onclick="showHelp('Carrusel de ofertas', 'Aparece arriba de la tienda con puntitos abajo y cambia solo cada 5 segundos. Si lo desactivás o no cargás imágenes, no se muestra. Publicá solo ofertas reales y dejá claras las condiciones y las fechas en la imagen: una oferta publicada te obliga a cumplirla mientras esté vigente.')">?</button>
+                    </label>
+                  </div>
+                  <p class="small text-muted mb-2">
+                    Hasta 5 imágenes horizontales, ej. 1600×700 px, con lo importante al centro.
+                    Cada una puede llevar un título corto y, al tocarla, filtrar una categoría o abrir un enlace.
+                  </p>
+                  <div id="offerSlidesList" class="d-flex flex-column gap-2"></div>
+                  <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="btnAddOfferSlide">
+                    <i class="bi bi-plus-lg me-1"></i> Agregar imagen
+                  </button>
+                
+          </div>
+        </div>
+        <div class="ad-card">
+          <div class="ad-card-head">
+            <div class="ad-card-icon"><i class="bi bi-calendar-check"></i></div>
+            <div>
+              <h3 class="ad-card-title">Fechas de las ofertas</h3>
+              <p class="ad-card-desc">Cuándo rigen tu cupón y tu descuento por pago.</p>
+            </div>
+          </div>
+          <div class="ad-card-body" id="accOffers">
+                  <p class="small text-muted mb-2">
+                    Una oferta debe indicar desde cuándo y hasta cuándo rige. Si dejás una fecha vacía, esa oferta no tiene límite en ese extremo.
+                    <button type="button" class="help-icon-btn" onclick="showHelp('Fechas de ofertas', 'Fuera de las fechas que cargues, el cupón o el descuento deja de aplicarse solo. Recordá que una oferta publicada obliga al vendedor a cumplirla mientras esté vigente.')">?</button>
+                  </p>
+                  <label class="form-label small fw-bold mb-1">Cupón</label>
+                  <div class="row g-2 mb-3">
+                    <div class="col-4">
+                      <label class="form-label small mb-0">Desde</label>
+                      <input type="date" id="confCouponStart" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-4">
+                      <label class="form-label small mb-0">Hasta</label>
+                      <input type="date" id="confCouponEnd" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-4">
+                      <label class="form-label small mb-0">Compra mín. ($)</label>
+                      <input type="number" id="confCouponMin" class="form-control form-control-sm" min="0">
+                    </div>
+                  </div>
+                  <label class="form-label small fw-bold mb-1">Descuento por pagar en efectivo o transferencia</label>
+                  <div class="row g-2">
+                    <div class="col-6">
+                      <label class="form-label small mb-0">Desde</label>
+                      <input type="date" id="confDiscountStart" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label small mb-0">Hasta</label>
+                      <input type="date" id="confDiscountEnd" class="form-control form-control-sm">
+                    </div>
+                  </div>
+                
+          </div>
+        </div>
+      </div>
+      <div class="ad-pane" data-pane="ventas" id="pane-ventas">
+        <div class="ad-card">
+          <div class="ad-card-head">
+            <div class="ad-card-icon"><i class="bi bi-credit-card"></i></div>
+            <div>
+              <h3 class="ad-card-title">Mercado Pago, cupón y envío</h3>
+              <p class="ad-card-desc">Medios de pago y costos básicos de tu tienda.</p>
+            </div>
+          </div>
+          <div class="ad-card-body" id="accPayments">
                   <div class="form-check form-switch mb-2">
                     <input class="form-check-input" type="checkbox" id="confMpEnabled">
                     <label class="form-check-label small fw-bold">Habilitar botón de Mercado Pago en el carrito</label>
@@ -291,58 +500,18 @@
                       <input type="number" id="confDiscountPercent" class="form-control form-control-sm" min="0" max="90">
                     </div>
                   </div>
-                </div>
-              </div>
+                
+          </div>
+        </div>
+        <div class="ad-card">
+          <div class="ad-card-head">
+            <div class="ad-card-icon"><i class="bi bi-truck"></i></div>
+            <div>
+              <h3 class="ad-card-title">Medios de pago y entrega</h3>
+              <p class="ad-card-desc">Qué ofrecés, cómo cobrás y cómo entregás.</p>
             </div>
-
-            <!-- 4. Pie de Página (Contacto, Horarios y Redes) -->
-            <div class="accordion-item border-0 border-bottom">
-              <h2 class="accordion-header">
-                <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#accFooter">
-                  <i class="bi bi-info-circle me-2 text-primary"></i> 4. Pie de Página, Horarios y Contacto
-                </button>
-              </h2>
-              <div id="accFooter" class="accordion-collapse collapse" data-bs-parent="#settingsAccordion">
-                <div class="accordion-body">
-                  <div class="form-check form-switch mb-2">
-                    <input class="form-check-input" type="checkbox" id="confStoreOpen">
-                    <label class="form-check-label small fw-bold">Mostrar cartel "🟢 Local Abierto" (Desactivar si está cerrado)</label>
-                  </div>
-                  <div class="mb-2">
-                    <label class="form-label small fw-semibold">Texto "Sobre Nosotros"</label>
-                    <textarea id="confAboutUs" class="form-control form-control-sm" rows="2"></textarea>
-                  </div>
-                  <div class="mb-2">
-                    <label class="form-label small fw-semibold">Dirección o Zona de Entrega</label>
-                    <input type="text" id="confAddress" class="form-control form-control-sm">
-                  </div>
-                  <div class="mb-2">
-                    <label class="form-label small fw-semibold">Horarios de Atención</label>
-                    <input type="text" id="confHours" class="form-control form-control-sm">
-                  </div>
-                  <div class="row g-2">
-                    <div class="col-6">
-                      <label class="form-label small fw-semibold">Link de Instagram</label>
-                      <input type="text" id="confInstagram" class="form-control form-control-sm" placeholder="https://instagram.com/...">
-                    </div>
-                    <div class="col-6">
-                      <label class="form-label small fw-semibold">Link de Facebook</label>
-                      <input type="text" id="confFacebook" class="form-control form-control-sm" placeholder="https://facebook.com/...">
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 5. Medios de pago y entrega -->
-            <div class="accordion-item border-0 border-bottom">
-              <h2 class="accordion-header">
-                <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#accDelivery">
-                  <i class="bi bi-truck me-2 text-primary"></i> 5. Medios de Pago y Entrega
-                </button>
-              </h2>
-              <div id="accDelivery" class="accordion-collapse collapse" data-bs-parent="#settingsAccordion">
-                <div class="accordion-body">
+          </div>
+          <div class="ad-card-body" id="accDelivery">
                   <div class="form-check form-switch mb-2">
                     <input class="form-check-input" type="checkbox" id="confCoordinateMode">
                     <label class="form-check-label small fw-bold">
@@ -379,62 +548,58 @@
                     </label>
                     <textarea id="confShippingZones" class="form-control form-control-sm" rows="4" placeholder="Laferrere = 2000&#10;Ramos Mejía = 3500"></textarea>
                   </div>
-                </div>
-              </div>
+                
+          </div>
+        </div>
+      </div>
+      <div class="ad-pane" data-pane="contacto" id="pane-contacto">
+        <div class="ad-card">
+          <div class="ad-card-head">
+            <div class="ad-card-icon"><i class="bi bi-geo-alt"></i></div>
+            <div>
+              <h3 class="ad-card-title">Horarios, dirección y redes</h3>
+              <p class="ad-card-desc">Lo que se muestra al pie de la tienda.</p>
             </div>
-
-            <!-- 6. Fechas y condiciones de las ofertas -->
-            <div class="accordion-item border-0 border-bottom">
-              <h2 class="accordion-header">
-                <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#accOffers">
-                  <i class="bi bi-calendar-check me-2 text-primary"></i> 6. Fechas de Ofertas
-                </button>
-              </h2>
-              <div id="accOffers" class="accordion-collapse collapse" data-bs-parent="#settingsAccordion">
-                <div class="accordion-body">
-                  <p class="small text-muted mb-2">
-                    Una oferta debe indicar desde cuándo y hasta cuándo rige. Si dejás una fecha vacía, esa oferta no tiene límite en ese extremo.
-                    <button type="button" class="help-icon-btn" onclick="showHelp('Fechas de ofertas', 'Fuera de las fechas que cargues, el cupón o el descuento deja de aplicarse solo. Recordá que una oferta publicada obliga al vendedor a cumplirla mientras esté vigente.')">?</button>
-                  </p>
-                  <label class="form-label small fw-bold mb-1">Cupón</label>
-                  <div class="row g-2 mb-3">
-                    <div class="col-4">
-                      <label class="form-label small mb-0">Desde</label>
-                      <input type="date" id="confCouponStart" class="form-control form-control-sm">
-                    </div>
-                    <div class="col-4">
-                      <label class="form-label small mb-0">Hasta</label>
-                      <input type="date" id="confCouponEnd" class="form-control form-control-sm">
-                    </div>
-                    <div class="col-4">
-                      <label class="form-label small mb-0">Compra mín. ($)</label>
-                      <input type="number" id="confCouponMin" class="form-control form-control-sm" min="0">
-                    </div>
+          </div>
+          <div class="ad-card-body" id="accFooter">
+                  <div class="form-check form-switch mb-2">
+                    <input class="form-check-input" type="checkbox" id="confStoreOpen">
+                    <label class="form-check-label small fw-bold">Mostrar cartel "🟢 Local Abierto" (Desactivar si está cerrado)</label>
                   </div>
-                  <label class="form-label small fw-bold mb-1">Descuento por pagar en efectivo o transferencia</label>
+                  <div class="mb-2">
+                    <label class="form-label small fw-semibold">Texto "Sobre Nosotros"</label>
+                    <textarea id="confAboutUs" class="form-control form-control-sm" rows="2"></textarea>
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label small fw-semibold">Dirección o Zona de Entrega</label>
+                    <input type="text" id="confAddress" class="form-control form-control-sm">
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label small fw-semibold">Horarios de Atención</label>
+                    <input type="text" id="confHours" class="form-control form-control-sm">
+                  </div>
                   <div class="row g-2">
                     <div class="col-6">
-                      <label class="form-label small mb-0">Desde</label>
-                      <input type="date" id="confDiscountStart" class="form-control form-control-sm">
+                      <label class="form-label small fw-semibold">Link de Instagram</label>
+                      <input type="text" id="confInstagram" class="form-control form-control-sm" placeholder="https://instagram.com/...">
                     </div>
                     <div class="col-6">
-                      <label class="form-label small mb-0">Hasta</label>
-                      <input type="date" id="confDiscountEnd" class="form-control form-control-sm">
+                      <label class="form-label small fw-semibold">Link de Facebook</label>
+                      <input type="text" id="confFacebook" class="form-control form-control-sm" placeholder="https://facebook.com/...">
                     </div>
                   </div>
-                </div>
-              </div>
+                
+          </div>
+        </div>
+        <div class="ad-card">
+          <div class="ad-card-head">
+            <div class="ad-card-icon"><i class="bi bi-stars"></i></div>
+            <div>
+              <h3 class="ad-card-title">Tarjetas de beneficios</h3>
+              <p class="ad-card-desc">Los 3 recuadros que aparecen debajo del banner.</p>
             </div>
-
-            <!-- 7. Tarjetas de beneficios -->
-            <div class="accordion-item border-0 border-bottom">
-              <h2 class="accordion-header">
-                <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#accBenefits">
-                  <i class="bi bi-stars me-2 text-primary"></i> 7. Tarjetas de Beneficios
-                </button>
-              </h2>
-              <div id="accBenefits" class="accordion-collapse collapse" data-bs-parent="#settingsAccordion">
-                <div class="accordion-body">
+          </div>
+          <div class="ad-card-body" id="accBenefits">
                   <p class="small text-muted mb-2">Son los 3 recuadros que aparecen debajo del banner. Escribí solo lo que tu negocio realmente ofrece.</p>
                   <div class="row g-2 mb-2">
                     <div class="col-5"><input type="text" id="confBenefit1Title" class="form-control form-control-sm" placeholder="Título 1"></div>
@@ -448,19 +613,20 @@
                     <div class="col-5"><input type="text" id="confBenefit3Title" class="form-control form-control-sm" placeholder="Título 3"></div>
                     <div class="col-7"><input type="text" id="confBenefit3Desc" class="form-control form-control-sm" placeholder="Descripción 3"></div>
                   </div>
-                </div>
-              </div>
+                
+          </div>
+        </div>
+      </div>
+      <div class="ad-pane" data-pane="legales" id="pane-legales">
+        <div class="ad-card">
+          <div class="ad-card-head">
+            <div class="ad-card-icon"><i class="bi bi-shield-check"></i></div>
+            <div>
+              <h3 class="ad-card-title">Datos del vendedor y legales</h3>
+              <p class="ad-card-desc">Quién vende y los términos que ve el comprador.</p>
             </div>
-
-            <!-- 8. Datos del vendedor y legales -->
-            <div class="accordion-item border-0 border-bottom">
-              <h2 class="accordion-header">
-                <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#accLegal">
-                  <i class="bi bi-shield-check me-2 text-primary"></i> 8. Datos del Vendedor y Legales
-                </button>
-              </h2>
-              <div id="accLegal" class="accordion-collapse collapse" data-bs-parent="#settingsAccordion">
-                <div class="accordion-body">
+          </div>
+          <div class="ad-card-body" id="accLegal">
                   <p class="small text-muted mb-2">
                     Estos datos aparecen al pie de la tienda junto con los términos y el botón de arrepentimiento.
                     <button type="button" class="help-icon-btn" onclick="showHelp('Datos legales', 'La ley exige que una tienda online muestre quién vende y sus condiciones. Cargá tus datos reales y pedile a tu contador o abogado que revise los términos y condiciones.')">?</button>
@@ -483,78 +649,34 @@
                     <label class="form-label small fw-semibold">Términos y condiciones (si lo dejás vacío se muestra un texto base)</label>
                     <textarea id="confTermsText" class="form-control form-control-sm" rows="6"></textarea>
                   </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 9. Estilo visual y productos -->
-            <div class="accordion-item border-0">
-              <h2 class="accordion-header">
-                <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#accStyle">
-                  <i class="bi bi-palette me-2 text-primary"></i> 9. Estilo Visual y Productos
-                </button>
-              </h2>
-              <div id="accStyle" class="accordion-collapse collapse" data-bs-parent="#settingsAccordion">
-                <div class="accordion-body">
-                  <label class="form-label small fw-semibold">Tipografía de la tienda</label>
-                  <select id="confFontStyle" class="form-select form-select-sm mb-2">
-                    <option value="moderno">Moderno</option>
-                    <option value="elegante">Elegante</option>
-                    <option value="minimalista">Minimalista</option>
-                  </select>
-                  <div class="border rounded-3 p-2 mb-3 bg-light">
-                    <div id="fontPreviewTitle" class="fs-5 fw-bold">Título de ejemplo</div>
-                    <div id="fontPreviewText" class="small">Así se verá el texto de tu tienda.</div>
-                  </div>
-
-                  <label class="form-label small fw-semibold">Ícono del carrito y de los botones</label>
-                  <div class="d-flex align-items-center gap-2 mb-1">
-                    <select id="confCartIcon" class="form-select form-select-sm"></select>
-                    <span id="cartIconPreview" class="fs-4 text-primary"></span>
-                  </div>
-                  <p class="small text-muted mb-3">Las opciones cambian según el rubro de tu tienda.</p>
-
-                  <div class="form-check form-switch">
-                    <input class="form-check-input" type="checkbox" id="confVariantsEnabled">
-                    <label class="form-check-label small fw-semibold">
-                      Mi tienda maneja talles y colores con stock
-                      <button type="button" class="help-icon-btn" onclick="showHelp('Talles y colores', 'Si lo activás, al cargar un producto vas a poder definir el stock de cada talle y color por separado. Si lo desactivás, cada producto tiene un único stock general.')">?</button>
-                    </label>
-                  </div>
-                </div>
-              </div>
-            </div>
-
+                
           </div>
+        </div>
+      </div>
+            </div>
 
-          <button type="submit" class="btn btn-primary w-100 fw-bold py-2 rounded-3 shadow-sm" id="btnSaveConfig">
-            <i class="bi bi-check2-circle me-1"></i> Guardar Todos los Cambios
-          </button>
-        </form>
-      </section>
+            <div class="ad-savebar" id="settingsSaveBar">
+              <div class="ad-save-state"><span class="ad-save-dot"></span><span id="settingsDirtyText">Todo guardado</span></div>
+              <button type="submit" class="ad-btn ad-btn-primary" id="btnSaveConfig"><i class="bi bi-check2-circle"></i> Guardar cambios</button>
+            </div>
+          </form>
+        </section>
 
+      </main>
     </div>
 
-    <!-- BARRA DE NAVEGACIÓN INFERIOR -->
-    <nav class="admin-bottom-nav">
-      <button class="admin-nav-btn active" onclick="switchAdminTab('tabProducts', this)">
-        <i class="bi bi-box-seam"></i>
-        <span>Inventario</span>
-      </button>
-      <button class="admin-nav-btn" onclick="switchAdminTab('tabOrders', this)">
-        <i class="bi bi-receipt"></i>
-        <span>Pedidos</span>
-      </button>
-      <button class="admin-nav-btn" onclick="switchAdminTab('tabSettings', this)">
-        <i class="bi bi-gear"></i>
-        <span>Tienda</span>
-      </button>
+    <!-- Navegación inferior (celular) -->
+    <nav class="ad-bottom-nav" aria-label="Secciones">
+      <button type="button" class="ad-bottom-item active" data-view="tabHome" onclick="showAdminView('tabHome')"><i class="bi bi-grid-1x2"></i> Resumen</button>
+      <button type="button" class="ad-bottom-item" data-view="tabProducts" onclick="showAdminView('tabProducts')"><i class="bi bi-box-seam"></i> Productos</button>
+      <button type="button" class="ad-bottom-item" data-view="tabOrders" onclick="showAdminView('tabOrders')"><i class="bi bi-bag-check"></i> Pedidos <span class="ad-nav-badge d-none" id="navBadgeOrdersMobile">0</span></button>
+      <button type="button" class="ad-bottom-item" data-view="tabSettings" onclick="showAdminView('tabSettings')"><i class="bi bi-sliders"></i> Mi tienda</button>
     </nav>
   </div>
 
-  <!-- ======================================================================
-       3. MODAL ASISTENTE INTELIGENTE DE 14 RUBROS (ONBOARDING WIZARD)
-       ====================================================================== -->
+  <!-- ==================================================================
+       VENTANAS (asistente de rubros y producto)
+       ================================================================== -->
   <div class="modal fade" id="industryWizardModal" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content rounded-4 border-0 shadow-lg">
@@ -610,7 +732,7 @@
 
   <!-- 4. MODAL PARA CREAR / EDITAR PRODUCTO -->
   <div class="modal fade" id="productModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
       <div class="modal-content rounded-4 border-0">
         <form id="productForm">
           <div class="modal-header py-2">
@@ -706,6 +828,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
+  <script src="config.js"></script>
   <script src="api.js"></script>
   <script src="admin.js"></script>
 </body>
